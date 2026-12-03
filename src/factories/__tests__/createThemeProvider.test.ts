@@ -136,6 +136,27 @@ describe('ThemeProvider', () => {
     wrapper.unmount()
   })
 
+  it('re-renders its children when the slot content changes', async () => {
+    const Parent = defineComponent({
+      props: { label: { type: String, required: true } },
+      setup(props) {
+        return () => {
+          // Built outside the slot, like a router or Inertia passing in the current page.
+          const child = h('p', { class: 'label' }, props.label)
+          return h(ThemeProvider, null, { default: () => child })
+        }
+      },
+    })
+
+    const wrapper = mount(Parent, { props: { label: 'first' } })
+    expect(wrapper.find('.label').text()).toBe('first')
+
+    await wrapper.setProps({ label: 'second' })
+    await nextTick()
+
+    expect(wrapper.find('.label').text()).toBe('second')
+  })
+
   it('should provide default theme context', () => {
     const wrapper = mount(ThemeProvider, {
       slots: { default: () => h(Consumer) },
