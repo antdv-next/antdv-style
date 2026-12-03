@@ -296,7 +296,7 @@ export function createThemeProvider(
 
       const ThemeContent = defineComponent({
         name: 'AntdvStyleThemeContent',
-        setup() {
+        setup(_, { slots: contentSlots }) {
           const effectiveConfig = useAntdvConfig()
           const tokenResult = antdTheme.useToken()
           const antdToken = computed<AntdToken>(() => ({
@@ -412,7 +412,7 @@ export function createThemeProvider(
             messageHolder(),
             notificationHolder(),
             h(ModalHolder),
-            ...(slots.default?.() ?? []),
+            ...(contentSlots.default?.() ?? []),
           ] as VNodeChild
         },
       })
@@ -424,7 +424,7 @@ export function createThemeProvider(
           iconPrefixCls: iconPrefixCls.value,
           theme: resolvedAntdvTheme.value,
         },
-        { default: () => h(ThemeContent) },
+        { default: () => h(ThemeContent, null, { default: () => slots.default?.() }) },
       )
     },
   })
