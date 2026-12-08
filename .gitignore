@@ -13,7 +13,13 @@ docs/.vitepress/cache/
 docs/.vitepress/dist/
 
 # AI assistants
-.claude/
+.claude/*
+!.claude/skills
 CLAUDE.md
 .gemini/
 docs/superpowers/
+
+# Upstream sync (see .agents/skills/cross-repo-pr-sync)
+.sync-upstream.local.json
+.sync-checklist-*.md
+.sync-report.md
