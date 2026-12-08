@@ -1,15 +1,17 @@
-import { inject, computed, type ComputedRef } from 'vue'
-import { ThemeContextKey } from '../context'
+import { computed, type ComputedRef } from 'vue'
 import type { ContextKeys } from '../context'
+import type { EmotionInstance } from '../core'
 import type { FullStylish } from '../types'
+import { makeUseThemeContext, type ThemeFallbackDefaults } from './useThemeContext'
 
-export function makeUseAntdStylish(keys?: ContextKeys) {
-  const key = keys?.themeContextKey ?? ThemeContextKey
+export function makeUseAntdStylish(
+  keys?: ContextKeys,
+  defaultEmotion?: EmotionInstance,
+  defaults?: ThemeFallbackDefaults,
+) {
+  const { useThemeContext } = makeUseThemeContext(keys, defaultEmotion, defaults)
   return function useAntdStylish(): ComputedRef<FullStylish> {
-    const ctx = inject(key)
-    if (!ctx) {
-      throw new Error('useAntdStylish() must be used within a <ThemeProvider>')
-    }
+    const ctx = useThemeContext()
     return computed(() => ctx.theme.value.stylish)
   }
 }

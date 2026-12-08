@@ -125,18 +125,20 @@ describe('createStylish', () => {
     expect(lightClass).not.toBe(darkClass)
   })
 
-  it('should throw when used outside ThemeProvider', () => {
+  it('should work outside ThemeProvider', () => {
     const useStylish = createStylish(({ css }) => ({
       box: css({ display: 'flex' }),
     }))
+    let stylish!: ComputedRef<{ box: string }>
 
     const Consumer = defineComponent({
       setup() {
-        useStylish()
+        stylish = useStylish()
         return () => h('div')
       },
     })
+    mount(Consumer)
 
-    expect(() => mount(Consumer)).toThrow('createStyles: useStyles() must be used within a <ThemeProvider>')
+    expect(stylish.value.box).toBeTruthy()
   })
 })

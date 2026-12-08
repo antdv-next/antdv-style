@@ -11,6 +11,9 @@ cssVar.screenXSMax  // var(--ant-screen-xs-max)
 
 在 `createStyles` 和 `createStaticStyles` 的工具参数中也可以访问它。
 
+代理可以枚举：`Object.keys(cssVar)` 返回 antdv-next 的全部 Token 名（camelCase，
+如 `colorPrimary`、`yellow1`），也可以用于展开和 `in` 判断。
+
 代理只返回 `var(...)` 引用，不会注入变量定义。原生元素需要位于匹配的变量作用域内，
 例如 ThemeProvider 下的 antdv-next `App`，或由业务容器自行定义这些变量。
 

@@ -1,5 +1,19 @@
 # 更新日志
 
+## 未发布
+
+与上游 antd-style 的行为对齐：
+
+- `createStyles`、`createGlobalStyle`、`createStylish`、`useTheme`、`useThemeMode`、
+  `useAntdToken`、`useAntdTheme`、`useAntdStylish` 不再要求 `ThemeProvider`：
+  没有 Provider 时回退到最近的 antdv-next `ConfigProvider`（或默认主题），不再抛出错误；
+- `createGlobalStyle` 支持模板字符串写法与 `p.theme` 插值，返回值可以作为组件渲染（`<Global />`）；
+- `useResponsive` 新增 `xxxl` 断点；
+- `cssVar` 代理可以枚举（`Object.keys(cssVar)`），并且不再把 Symbol 与内部探测属性当作 Token；
+- ThemeProvider：`theme.token` 中的种子 Token 不再覆盖算法派生的结果（暗色模式下
+  `colorPrimary` 等取值随之修正）；`defaultAppearance` 只作用于首次渲染，挂载后由主题模式决定；
+  主题模式或系统偏好变化会丢弃此前的 `setAppearance()` 手动值。
+
 ## 1.0.0
 
 `antdv-style` 首个正式版本，提供稳定的 Vue 3 CSS-in-JS 运行时能力：

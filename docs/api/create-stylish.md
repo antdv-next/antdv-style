@@ -63,6 +63,6 @@ const stylish = useCardStylish()
 
 ## 注意事项
 
-- 必须在 `<ThemeProvider>` 的后代组件中调用。
+- 可以不包裹 `<ThemeProvider>` 使用，此时 Token 取自最近的 antdv-next `ConfigProvider`。
 - 返回的 `ComputedRef` 在主题变化时响应式更新 — 在 `<template>` 中可直接使用 `stylish.xxx`（无需 `.value`）。
 - 适合将共享的样式预设定义一次，在多个组件中复用。

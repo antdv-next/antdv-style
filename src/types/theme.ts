@@ -80,7 +80,8 @@ export type Theme<
 
 export type ThemeConfig = AntdvThemeConfig
 
-export type ThemeFunction = (appearance: Appearance) => ThemeConfig
+/** May return `undefined` to keep the inherited theme for that appearance, as upstream. */
+export type ThemeFunction = (appearance: Appearance) => ThemeConfig | undefined
 export type GetAntdTheme = ThemeFunction
 export type GetCustomToken<T> = (params: {
   token: AntdToken

@@ -27,13 +27,25 @@ describe('useThemeMode', () => {
     expect(modeResult.isDarkMode.value).toBe(true)
   })
 
-  it('should throw when used outside ThemeProvider', () => {
+  it('should be a static light mode outside ThemeProvider', () => {
+    let mode!: ThemeModeContext
     const Consumer = defineComponent({
       setup() {
-        useThemeMode()
+        mode = useThemeMode()
         return () => h('div')
       },
     })
-    expect(() => mount(Consumer)).toThrow('useThemeMode() must be used within a <ThemeProvider>')
+    mount(Consumer)
+
+    expect(mode.appearance.value).toBe('light')
+    expect(mode.themeMode.value).toBe('light')
+    expect(mode.isDarkMode.value).toBe(false)
+    expect(mode.browserPrefers.value).toBe('light')
+
+    // Setters are no-ops, as in upstream's default context value.
+    mode.setAppearance('dark')
+    mode.setThemeMode('dark')
+    expect(mode.appearance.value).toBe('light')
+    expect(mode.themeMode.value).toBe('light')
   })
 })

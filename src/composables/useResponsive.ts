@@ -7,9 +7,9 @@ import { breakpoints as bp } from '../utils/responsive'
  * Reactive breakpoint state matching antdv-next's responsiveObserver semantics.
  *
  * - `xs`: true when viewport ≤ screenXSMax (max-width)
- * - `sm` ~ `xxl`: true when viewport ≥ that breakpoint's min value (min-width)
+ * - `sm` ~ `xxxl`: true when viewport ≥ that breakpoint's min value (min-width)
  *
- * On a 1024px screen: xs=false, sm=true, md=true, lg=true, xl=false, xxl=false
+ * On a 1024px screen: xs=false, sm=true, md=true, lg=true, xl=false, xxl=false, xxxl=false
  */
 export interface ResponsiveState {
   xs: boolean
@@ -18,6 +18,8 @@ export interface ResponsiveState {
   lg: boolean
   xl: boolean
   xxl: boolean
+  /** ≥ 1920px, the breakpoint antd 6.5 / antdv-next added. */
+  xxxl: boolean
   // Device aliases
   mobile: boolean
   tablet: boolean
@@ -33,6 +35,7 @@ function emptyState(): ResponsiveState {
     lg: false,
     xl: false,
     xxl: false,
+    xxxl: false,
     mobile: false,
     tablet: false,
     laptop: false,
@@ -40,7 +43,7 @@ function emptyState(): ResponsiveState {
   }
 }
 
-type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
 const aliases: Partial<Record<Breakpoint, keyof ResponsiveState>> = {
   xs: 'mobile', md: 'tablet', lg: 'laptop', xxl: 'desktop',
 }
@@ -87,6 +90,7 @@ export function useResponsive(): ResponsiveState {
     lg: `(min-width: ${token.value.screenLG ?? bp.lg}px)`,
     xl: `(min-width: ${token.value.screenXL ?? bp.xl}px)`,
     xxl: `(min-width: ${token.value.screenXXL ?? bp.xxl}px)`,
+    xxxl: `(min-width: ${(token.value as { screenXXXL?: number }).screenXXXL ?? bp.xxxl}px)`,
   }))
   let stop: (() => void) | undefined
 

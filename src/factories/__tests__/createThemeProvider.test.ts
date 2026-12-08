@@ -383,4 +383,133 @@ describe('ThemeProvider', () => {
     expect(onThemeModeChange).toHaveBeenCalledTimes(1)
     expect(onThemeModeChange).toHaveBeenCalledWith('dark')
   })
+
+  describe('appearance resolution', () => {
+    function mountWithModeContext(props: Record<string, unknown>) {
+      let modeCtx!: ThemeModeContext
+      const Probe = defineComponent({
+        setup() {
+          modeCtx = inject(ThemeModeKey)!
+          return () => h('div', { 'data-appearance': modeCtx.appearance.value })
+        },
+      })
+      const wrapper = mount(ThemeProvider, { props, slots: { default: () => h(Probe) } })
+      return { wrapper, modeCtx }
+    }
+
+    it('lets a local themeMode take over from defaultAppearance once mounted', async () => {
+      const { wrapper } = mountWithModeContext({ themeMode: 'light', defaultAppearance: 'dark' })
+      await nextTick()
+
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('light')
+    })
+
+    it('lets an inherited themeMode take over from defaultAppearance once mounted', async () => {
+      const wrapper = mount(ThemeProvider, {
+        props: { themeMode: 'dark' },
+        slots: {
+          default: () => h(ThemeProvider, { defaultAppearance: 'light' }, {
+            default: () => h(Consumer),
+          }),
+        },
+      })
+      await nextTick()
+
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+    })
+
+    it('keeps defaultAppearance when no theme mode is set anywhere', async () => {
+      const { wrapper } = mountWithModeContext({ defaultAppearance: 'dark' })
+      await nextTick()
+
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+    })
+
+    it('keeps a setAppearance() made before mount finished', async () => {
+      let modeCtx!: ThemeModeContext
+      const Eager = defineComponent({
+        setup() {
+          modeCtx = inject(ThemeModeKey)!
+          modeCtx.setAppearance('dark')
+          return () => h('div', { 'data-appearance': modeCtx.appearance.value })
+        },
+      })
+      const wrapper = mount(ThemeProvider, {
+        props: { themeMode: 'light', defaultAppearance: 'light' },
+        slots: { default: () => h(Eager) },
+      })
+      await nextTick()
+
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+    })
+
+    it('drops a manual setAppearance() when the theme mode changes', async () => {
+      const { wrapper, modeCtx } = mountWithModeContext({ themeMode: 'light' })
+
+      modeCtx.setAppearance('dark')
+      await nextTick()
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+
+      // matchMedia reports a light system preference in the test environment.
+      await wrapper.setProps({ themeMode: 'auto' })
+      await nextTick()
+      expect(wrapper.find('div').attributes('data-appearance')).toBe('light')
+    })
+
+    it('drops a manual setAppearance() when the system preference changes in auto mode', async () => {
+      const listeners = new Set<(event: MediaQueryListEvent) => void>()
+      const original = window.matchMedia
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener),
+      }))
+
+      try {
+        const { wrapper, modeCtx } = mountWithModeContext({ themeMode: 'auto' })
+        expect(wrapper.find('div').attributes('data-appearance')).toBe('light')
+
+        modeCtx.setAppearance('dark')
+        await nextTick()
+        expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+
+        listeners.forEach(listener => listener({ matches: false } as MediaQueryListEvent))
+        await nextTick()
+        expect(wrapper.find('div').attributes('data-appearance')).toBe('light')
+
+        listeners.forEach(listener => listener({ matches: true } as MediaQueryListEvent))
+        await nextTick()
+        expect(wrapper.find('div').attributes('data-appearance')).toBe('dark')
+
+        wrapper.unmount()
+        expect(listeners.size).toBe(0)
+      } finally {
+        window.matchMedia = original
+      }
+    })
+  })
+
+  it('exposes the token as antdv-next derived it', () => {
+    const TokenConsumer = defineComponent({
+      setup() {
+        const themeCtx = inject(ThemeContextKey)!
+        return () => h('div', {
+          'data-same': String(themeCtx.antdToken.value.colorPrimary === themeCtx.theme.value.colorPrimary),
+          'data-primary': themeCtx.antdToken.value.colorPrimary,
+        })
+      },
+    })
+    const wrapper = mount(ConfigProvider, {
+      props: { theme: { token: { colorPrimary: '#111111', colorInfo: '#222222' } } },
+      slots: {
+        default: () => h(ThemeProvider, { theme: { token: { colorPrimary: '#333333' } } }, {
+          default: () => h(TokenConsumer),
+        }),
+      },
+    })
+
+    expect(wrapper.find('div').attributes('data-primary')).toBe('#333333')
+    expect(wrapper.find('div').attributes('data-same')).toBe('true')
+  })
 })

@@ -49,7 +49,7 @@ const { appearance, isDarkMode, setThemeMode } = useThemeMode()
 
 ## Notes
 
-- Must be called within a component that is a descendant of `<ThemeProvider>`. Throws if no provider is found.
+- Without a `<ThemeProvider>` it returns a static light state: `themeMode` and `appearance` are `'light'`, and `setAppearance` / `setThemeMode` do nothing. Provide a ThemeProvider to switch themes.
 - All returned refs and computed values are reactive.
 - When `themeMode` is `'auto'`, `appearance` derives from `browserPrefers` which is kept in sync via `matchMedia`.
 - An uncontrolled appearance override lasts until the next `setThemeMode` call. Controlled setters request parent updates through `appearanceChange` / `themeModeChange`; the effective value stays unchanged until the parent updates the prop.

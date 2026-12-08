@@ -46,6 +46,6 @@ const theme = useTheme()
 
 ## Notes
 
-- Must be called within a component that is a descendant of `<ThemeProvider>`. Throws if no provider is found.
+- Works without a `<ThemeProvider>`: the theme then comes from the nearest antdv-next `ConfigProvider` (or the default theme), `appearance` stays `'light'`, and custom tokens are limited to the `createInstance` defaults.
 - The returned `ComputedRef` is reactive — reading `theme.value` in a `computed` or `watchEffect` tracks the dependency.
 - In `<template>` the ref is auto-unwrapped: use `theme.colorPrimary` directly.

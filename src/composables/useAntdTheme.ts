@@ -1,8 +1,9 @@
-import { inject, computed, type ComputedRef } from 'vue'
-import { ThemeContextKey } from '../context'
+import { computed, type ComputedRef } from 'vue'
 import type { ContextKeys } from '../context'
+import type { EmotionInstance } from '../core'
 import type { AntdToken } from '../types'
 import type { FullStylish } from '../types'
+import { makeUseThemeContext, type ThemeFallbackDefaults } from './useThemeContext'
 
 /**
  * AntdTheme matches upstream: token fields are spread at top level + stylish.
@@ -13,14 +14,15 @@ export type AntdTheme = AntdToken & {
   cssVar: Record<string, string>
 }
 
-export function makeUseAntdTheme(keys?: ContextKeys) {
-  const themeKey = keys?.themeContextKey ?? ThemeContextKey
+export function makeUseAntdTheme(
+  keys?: ContextKeys,
+  defaultEmotion?: EmotionInstance,
+  defaults?: ThemeFallbackDefaults,
+) {
+  const { useThemeContext } = makeUseThemeContext(keys, defaultEmotion, defaults)
 
   return function useAntdTheme(): ComputedRef<AntdTheme> {
-    const themeCtx = inject(themeKey)
-    if (!themeCtx) {
-      throw new Error('useAntdTheme() must be used within a <ThemeProvider>')
-    }
+    const themeCtx = useThemeContext()
 
     return computed(() => ({
       ...themeCtx.antdToken.value,

@@ -63,6 +63,6 @@ const stylish = useCardStylish()
 
 ## Notes
 
-- Must be called within a component that is a descendant of `<ThemeProvider>`.
+- Works without a `<ThemeProvider>`; tokens then come from the nearest antdv-next `ConfigProvider`.
 - The returned `ComputedRef` updates reactively when the theme changes — use `stylish.xxx` directly in templates (no `.value` needed in `<template>`).
 - Useful for defining shared presets once and reusing them across many components.

@@ -67,4 +67,25 @@ describe('createCSSVarProxy', () => {
     const cssVar = createCSSVarProxy({ prefix: 'ant' })
     expect(cssVar.colorPrimary).toBe('var(--ant-color-primary)')
   })
+
+  it('should ignore symbols and Vue internal probes instead of fabricating variables', () => {
+    const cssVar = createCSSVarProxy()
+
+    expect(() => String(cssVar as unknown)).not.toThrow()
+    expect(() => Object.prototype.toString.call(cssVar)).not.toThrow()
+    expect((cssVar as Record<symbol, unknown>)[Symbol.toStringTag]).toBeUndefined()
+    expect((cssVar as Record<string, unknown>).__v_isRef).toBeUndefined()
+    expect((cssVar as Record<string, unknown>).__v_raw).toBeUndefined()
+    expect('colorPrimary' in cssVar).toBe(true)
+    expect(Symbol.iterator in cssVar).toBe(false)
+  })
+
+  it('should stay enumerable-safe when antdv-next exposes no token list', () => {
+    // The unit-test double of antdv-next has no getDesignToken().
+    const cssVar = createCSSVarProxy({ prefix: 'app' })
+
+    expect(Object.keys(cssVar)).toEqual([])
+    expect({ ...cssVar }).toEqual({})
+    expect(JSON.stringify(cssVar)).toBe('{}')
+  })
 })

@@ -24,7 +24,7 @@ const useStyles = createStyles(({ css, token }) => ({
 
 ## 在 Vue 中使用
 
-`createStyles` 返回的是 composable。它必须在 `setup()` 中、并且位于 `ThemeProvider` 的后代组件内调用：
+`createStyles` 返回的是 composable，需要在 `setup()` 中调用。位于 `ThemeProvider` 之下时读取它提供的主题；没有 ThemeProvider 时回退到最近的 antdv-next `ConfigProvider`（或默认主题）：
 
 ```vue
 <script setup lang="ts">

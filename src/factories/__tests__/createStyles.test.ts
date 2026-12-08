@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { ConfigProvider } from 'antdv-next'
 import { defineComponent, h, reactive, ref, nextTick } from 'vue'
 import { makeCreateStyles } from '../createStyles/createStyles'
 import { createThemeProvider } from '../createThemeProvider'
@@ -438,14 +439,27 @@ describe('createStyles', () => {
     expect(result.styles.box).not.toBe(firstClass)
   })
 
-  it('should throw when used outside ThemeProvider', () => {
-    const useStyles = createStyles(() => ({}))
+  it('should work outside ThemeProvider with the ConfigProvider prefixes', () => {
+    const useStyles = createStyles(({ css, prefixCls, iconPrefixCls, appearance, isDarkMode }) => ({
+      box: css({ color: 'red' }),
+      marker: `${prefixCls}|${iconPrefixCls}|${appearance}|${isDarkMode}`,
+    }))
+    const results: CreateStylesReturn<{ box: string; marker: string }>[] = []
     const Consumer = defineComponent({
       setup() {
-        useStyles()
+        results.push(useStyles() as CreateStylesReturn<{ box: string; marker: string }>)
         return () => h('div')
       },
     })
-    expect(() => mount(Consumer)).toThrow('createStyles: useStyles() must be used within a <ThemeProvider>')
+
+    mount(Consumer)
+    mount(() => h(ConfigProvider, { prefixCls: 'cp', iconPrefixCls: 'cpicon' }, () => h(Consumer)))
+
+    expect(results[0].styles.box).toBeTruthy()
+    expect(results[0].styles.marker).toBe('ant|anticon|light|false')
+    expect(results[0].prefixCls).toBe('ant')
+    expect(results[1].styles.marker).toBe('cp|cpicon|light|false')
+    expect(results[1].prefixCls).toBe('cp')
+    expect(results[1].iconPrefixCls).toBe('cpicon')
   })
 })

@@ -17,7 +17,7 @@ Both forms produce class name strings. Object syntax offers stronger typing; tem
 
 ## Vue usage
 
-`createStyles` returns a composable. Call it in `setup()` below a `ThemeProvider`:
+`createStyles` returns a composable; call it in `setup()`. Below a `ThemeProvider` it reads that theme, otherwise it falls back to the nearest antdv-next `ConfigProvider` (or the default theme):
 
 ```vue
 <script setup lang="ts">

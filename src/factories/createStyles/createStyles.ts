@@ -1,4 +1,4 @@
-import { inject, computed, reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { createCSS, type EmotionInstance } from '../../core'
 import type { CSSInterpolation } from '@emotion/css/create-instance'
 import type {
@@ -9,8 +9,8 @@ import type {
   StyleFactoryInput,
   StyleResult,
 } from '../../types'
-import { ThemeContextKey, ThemeModeKey, StyleEngineKey } from '../../context'
 import type { ContextKeys } from '../../context'
+import { makeUseThemeContext, type ThemeFallbackDefaults } from '../../composables/useThemeContext'
 import { createResponsiveUtil } from '../../utils'
 import { createStyleCache, createStyleCacheKeyFactory } from './styleCache'
 
@@ -22,12 +22,18 @@ export interface MakeCreateStylesOptions {
   cssVar?: Record<string, string>
 }
 
-export function makeCreateStyles(defaultEmotion: EmotionInstance, options?: MakeCreateStylesOptions, keys?: ContextKeys) {
+export function makeCreateStyles(
+  defaultEmotion: EmotionInstance,
+  options?: MakeCreateStylesOptions,
+  keys?: ContextKeys,
+  defaults?: ThemeFallbackDefaults,
+) {
   const globalHashPriority = options?.hashPriority ?? 'high'
   const cssVar = options?.cssVar ?? {}
-  const themeKey = keys?.themeContextKey ?? ThemeContextKey
-  const modeKey = keys?.themeModeKey ?? ThemeModeKey
-  const engineKey = keys?.styleEngineKey ?? StyleEngineKey
+  const { useEngine, useThemeContext } = makeUseThemeContext(keys, defaultEmotion, {
+    ...defaults,
+    cssVar: defaults?.cssVar ?? options?.cssVar,
+  })
 
   return function createStyles<P = void, T extends StyleFactoryInput = StyleInput>(
     factory: StyleOrFactory<P, T>,
@@ -52,13 +58,9 @@ export function makeCreateStyles(defaultEmotion: EmotionInstance, options?: Make
     }
 
     return function useStyles(propsOrGetter?: P | (() => P)): CreateStylesReturn<StyleResult<T>> {
-      const themeCtx = inject(themeKey)
-      const modeCtx = inject(modeKey)
-      const engine = inject(engineKey) ?? defaultEmotion
-
-      if (!themeCtx || !modeCtx) {
-        throw new Error('createStyles: useStyles() must be used within a <ThemeProvider>')
-      }
+      // Without a ThemeProvider the theme falls back to the nearest antdv-next ConfigProvider.
+      const themeCtx = useThemeContext()
+      const engine = useEngine()
 
       const resolvedProps = computed(() =>
         typeof propsOrGetter === 'function'

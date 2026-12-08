@@ -368,12 +368,12 @@ describe('createGlobalStyle', () => {
     expect(document.querySelector('style[data-antdv-global]')).toBeNull()
   })
 
-  it('should throw when used outside ThemeProvider', () => {
-    const emotion = createEmotion()
+  it('should work outside ThemeProvider', () => {
+    const emotion = createEmotion({ key: 'no-provider' })
     const createGlobalStyle = makeCreateGlobalStyle(emotion)
 
-    const useGlobalStyle = createGlobalStyle(() => ({
-      body: { margin: 0 },
+    const useGlobalStyle = createGlobalStyle(({ prefixCls }) => ({
+      [`.${prefixCls}-standalone`]: { margin: 0 },
     }))
 
     const Consumer = defineComponent({
@@ -383,7 +383,80 @@ describe('createGlobalStyle', () => {
       },
     })
 
-    expect(() => mount(Consumer)).toThrow('createGlobalStyle: must be used within a <ThemeProvider>')
+    const wrapper = mount(Consumer)
+    expect(createCacheManager(emotion).getStyles()).toContain('.ant-standalone{margin:0;}')
+    wrapper.unmount()
+    expect(createCacheManager(emotion).getStyles()).not.toContain('.ant-standalone')
+  })
+
+  it('should accept a tagged template with theme interpolations', async () => {
+    const emotion = createEmotion({ key: 'tpl' })
+    const ThemeProvider = createThemeProvider(emotion)
+    const createGlobalStyle = makeCreateGlobalStyle(emotion)
+
+    const useGlobalStyle = createGlobalStyle`
+      .tpl-static { color: rgb(255, 192, 203); }
+      .tpl-theme::after { content: '${p => p.theme.appearance}|${({ prefixCls }) => prefixCls}'; }
+    `
+    const appearance = ref<'light' | 'dark'>('light')
+    const Consumer = defineComponent({
+      setup() {
+        useGlobalStyle()
+        return () => h('div')
+      },
+    })
+
+    const wrapper = mount(() => h(ThemeProvider, { appearance: appearance.value, prefixCls: 'tp' }, () => h(Consumer)))
+    const manager = createCacheManager(emotion)
+    expect(manager.getStyles()).toContain('.tpl-static{color:rgb(255, 192, 203);}')
+    expect(manager.getStyles()).toContain(".tpl-theme::after{content:'light|tp';}")
+
+    appearance.value = 'dark'
+    await nextTick()
+    expect(manager.getStyles()).toContain(".tpl-theme::after{content:'dark|tp';}")
+    expect(manager.getStyles()).not.toContain("content:'light|tp'")
+    wrapper.unmount()
+  })
+
+  it('should render as a component and forward its attrs to interpolations', async () => {
+    const emotion = createEmotion({ key: 'cmp' })
+    const createGlobalStyle = makeCreateGlobalStyle(emotion)
+
+    const Global = createGlobalStyle<{ accent: string }>`
+      .cmp-accent { color: ${p => p.accent}; }
+    `
+    const accent = ref('red')
+    const wrapper = mount(() => h('div', [h(Global, { accent: accent.value })]))
+    const manager = createCacheManager(emotion)
+
+    expect(wrapper.html()).toBe('<div>\n  <!---->\n</div>')
+    expect(manager.getStyles()).toContain('.cmp-accent{color:red;}')
+
+    accent.value = 'blue'
+    await nextTick()
+    expect(manager.getStyles()).toContain('.cmp-accent{color:blue;}')
+    expect(manager.getStyles()).not.toContain('color:red')
+
+    wrapper.unmount()
+    expect(manager.getStyles()).not.toContain('.cmp-accent')
+  })
+
+  it('should pass props to the composable form of a template', () => {
+    const emotion = createEmotion({ key: 'cmp-props' })
+    const createGlobalStyle = makeCreateGlobalStyle(emotion)
+    const useGlobalStyle = createGlobalStyle<{ gap: number }>`
+      .props-gap { gap: ${p => p.gap}px; }
+    `
+    const Consumer = defineComponent({
+      setup() {
+        useGlobalStyle({ gap: 8 })
+        return () => h('div')
+      },
+    })
+
+    const wrapper = mount(Consumer)
+    expect(createCacheManager(emotion).getStyles()).toContain('.props-gap{gap:8px;}')
+    wrapper.unmount()
   })
 
   it('should handle CSS string input', () => {

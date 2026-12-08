@@ -1,16 +1,17 @@
-import { inject, type ComputedRef } from 'vue'
-import { ThemeContextKey } from '../context'
+import type { ComputedRef } from 'vue'
 import type { ContextKeys } from '../context'
+import type { EmotionInstance } from '../core'
 import type { AntdToken } from '../types'
+import { makeUseThemeContext, type ThemeFallbackDefaults } from './useThemeContext'
 
-export function makeUseAntdToken(keys?: ContextKeys) {
-  const key = keys?.themeContextKey ?? ThemeContextKey
+export function makeUseAntdToken(
+  keys?: ContextKeys,
+  defaultEmotion?: EmotionInstance,
+  defaults?: ThemeFallbackDefaults,
+) {
+  const { useThemeContext } = makeUseThemeContext(keys, defaultEmotion, defaults)
   return function useAntdToken(): ComputedRef<AntdToken> {
-    const ctx = inject(key)
-    if (!ctx) {
-      throw new Error('useAntdToken() must be used within a <ThemeProvider>')
-    }
-    return ctx.antdToken
+    return useThemeContext().antdToken
   }
 }
 

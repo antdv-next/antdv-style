@@ -1,15 +1,11 @@
-import { inject } from 'vue'
-import { ThemeModeKey } from '../context'
 import type { ContextKeys, ThemeModeContext } from '../context'
+import { makeUseThemeContext } from './useThemeContext'
 
 export function makeUseThemeMode(keys?: ContextKeys) {
-  const key = keys?.themeModeKey ?? ThemeModeKey
+  const { useThemeModeContext } = makeUseThemeContext(keys)
+  /** Without a `<ThemeProvider>` this is a static light mode with no-op setters. */
   return function useThemeMode(): ThemeModeContext {
-    const ctx = inject(key)
-    if (!ctx) {
-      throw new Error('useThemeMode() must be used within a <ThemeProvider>')
-    }
-    return ctx
+    return useThemeModeContext()
   }
 }
 

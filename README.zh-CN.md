@@ -23,7 +23,7 @@ pnpm add antdv-style antdv-next
 
 ### 创建样式
 
-`ThemeProvider` 必须位于调用 `useStyles()` 的组件上层。根组件负责安装 Provider，子组件消费主题：
+`ThemeProvider` 提供主题切换、自定义 Token 与 Stylish。根组件负责安装 Provider，子组件消费主题（不安装时 `useStyles()` 回退到最近的 antdv-next `ConfigProvider` 或默认主题）：
 
 ```vue
 <!-- App.vue -->

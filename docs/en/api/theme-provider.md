@@ -25,7 +25,7 @@ Theme context provider component. Auto-detects antdv-next tokens from `ConfigPro
 | `themeMode` | `'light' \| 'dark' \| 'auto'` | `'light'` | Theme mode (controlled) |
 | `defaultThemeMode` | `ThemeMode` | — | Default theme mode (uncontrolled) |
 | `appearance` | `Appearance` | — | Override appearance (controlled) |
-| `defaultAppearance` | `Appearance` | — | Default appearance (uncontrolled) |
+| `defaultAppearance` | `Appearance` | — | Appearance of the first render (SSR and first paint); see [Resolving the Appearance](#resolving-the-appearance) |
 | `theme` | `ThemeConfig \| (appearance) => ThemeConfig` | — | Antd theme override |
 | `customToken` | `object \| (params) => object` | — | Custom token extension |
 | `stylish` | `object \| (params) => object` | — | Stylish presets |
@@ -45,6 +45,20 @@ The `customToken` function receives `{ token, appearance, isDarkMode }`. Functio
 | `themeModeChange` | `ThemeMode` | Fired when theme mode changes |
 
 The same notifications are available through `onAppearanceChange` and `onThemeModeChange` props.
+
+## Resolving the Appearance
+
+The controlled `appearance` wins; otherwise the manual value from `setAppearance()`
+applies, then the theme mode (`'auto'` follows the system preference). A nested
+ThemeProvider without a theme mode of its own inherits the parent's appearance.
+
+`defaultAppearance` only decides the first render, for SSR and to avoid a flash on
+first paint: once mounted, the theme mode decides whenever this provider or an
+ancestor ThemeProvider sets one. A theme mode change, or a system preference change
+in `'auto'` mode, discards an earlier manual `setAppearance()`.
+
+Seed tokens in `theme.token` go through the active algorithms: in dark mode,
+`colorPrimary: '#1677ff'` yields `#1668dc` as `token.colorPrimary`.
 
 ## Nesting
 

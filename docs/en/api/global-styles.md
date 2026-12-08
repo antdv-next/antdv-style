@@ -7,20 +7,28 @@ Inject reactive global CSS that updates automatically when the theme changes.
 ## Signature
 
 ```typescript
+// Factory form
 function createGlobalStyle(
-  factory: (utils: CreateStylesUtils) => Record<string, unknown> | string | void
-): () => void
+  factory: (utils: GlobalStyleUtils) => Record<string, unknown> | string | void
+): GlobalStyleHook
+
+// Tagged template form, as in antd-style
+function createGlobalStyle<P extends object>(
+  strings: TemplateStringsArray,
+  ...interpolations: Array<Interpolation<GlobalStyleUtils & P>>
+): GlobalStyleHook<P>
 ```
 
-`createGlobalStyle` returns a composable (`useGlobalStyle`). Call that composable inside a component's `setup` to activate the styles. Styles are injected into the active Emotion engine container (`<head>` by default), honoring its nonce, insertion point, and Stylis configuration; they are removed when the component is unmounted.
+The result of `createGlobalStyle` is both a composable and a component: call it inside a component's `setup`, or render it in a template (`<Global />`), to activate the styles. Styles are injected into the active Emotion engine container (`<head>` by default), honoring its nonce, insertion point, and Stylis configuration; they are removed when the component is unmounted.
 
 ## Factory Argument
 
-The `factory` receives the same `utils` object as `createStyles`:
+The `factory` and template interpolations receive the same `utils` object as `createStyles`, plus `theme`:
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `token` | `Theme` | Full design token object |
+| `theme` | `Theme` | Same as `token`; matches antd-style's `p.theme` |
 | `css` | `(styles: object) => string` | Emotion css helper |
 | `cx` | `(...args) => string` | Merge class names |
 | `prefixCls` | `string` | Component class prefix |
@@ -53,6 +61,43 @@ useGlobalStyle()
 </script>
 ```
 
+### Tagged Template and Component Usage
+
+```vue
+<script setup>
+import { createGlobalStyle } from 'antdv-style'
+
+const Global = createGlobalStyle`
+  body {
+    color: ${p => p.theme.colorText};
+    background: ${p => (p.isDarkMode ? p.theme.colorBgLayout : '#fff')};
+  }
+`
+</script>
+
+<template>
+  <Global />
+</template>
+```
+
+When rendered as a component, its attrs are merged into the interpolation argument; when called as a composable, pass an object or a getter:
+
+```vue
+<script setup>
+import { createGlobalStyle } from 'antdv-style'
+
+const Spacing = createGlobalStyle`
+  .stack > * + * {
+    margin-top: ${p => p.gap}px;
+  }
+`
+</script>
+
+<template>
+  <Spacing :gap="8" />
+</template>
+```
+
 ## Notes
 
 - Within one engine, the main Emotion sheet (`css` / `createStyles` / `injectGlobal`)
@@ -62,6 +107,6 @@ useGlobalStyle()
   reversing hook order. SSR extraction, hydration, and CSR use the same rule.
 - An initially or temporarily empty factory retains its position. Updates do not
   move it; unmounting and remounting allocates a new position.
-- Must be called within a component that is a descendant of `<ThemeProvider>`.
+- Works without a `<ThemeProvider>`; tokens then come from the nearest antdv-next `ConfigProvider` (or the default theme).
 - The composable re-injects styles reactively whenever the theme changes.
 - In SSR environments styles are injected via the Emotion cache for server-side extraction.

@@ -25,6 +25,7 @@ interface ResponsiveState {
   lg: boolean      // min-width（≥ 992px）
   xl: boolean      // min-width（≥ 1200px）
   xxl: boolean     // min-width（≥ 1600px）
+  xxxl: boolean    // min-width（≥ 1920px）
 
   // 设备别名
   mobile: boolean   // 与 xs 相同的媒体查询
@@ -34,7 +35,7 @@ interface ResponsiveState {
 }
 ```
 
-在 1024px 宽的屏幕上：`xs=false`、`sm=true`、`md=true`、`lg=true`、`xl=false`、`xxl=false`。
+在 1024px 宽的屏幕上：`xs=false`、`sm=true`、`md=true`、`lg=true`、`xl=false`、`xxl=false`、`xxxl=false`。
 
 ## 示例
 

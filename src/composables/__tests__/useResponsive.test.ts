@@ -51,6 +51,7 @@ describe('useResponsive', () => {
     [`(min-width: ${bp.lg}px)`]: 'lg',
     [`(min-width: ${bp.xl}px)`]: 'xl',
     [`(min-width: ${bp.xxl}px)`]: 'xxl',
+    [`(min-width: ${bp.xxxl}px)`]: 'xxxl',
   }
 
   const mockMatchMedia = (matches: Record<string, boolean>) => {
@@ -111,6 +112,25 @@ describe('useResponsive', () => {
 
     expect(result.xs).toBe(false)
     expect(result.xxl).toBe(true)
+    expect(result.xxxl).toBe(false)
+  })
+
+  it('should detect the xxxl breakpoint added by antd 6.5', () => {
+    mockMatchMedia({ xs: false, sm: true, md: true, lg: true, xl: true, xxl: true, xxxl: true })
+
+    let result!: ResponsiveState
+    const Consumer = defineComponent({
+      setup() {
+        result = useResponsive()
+        return () => h('div')
+      },
+    })
+
+    mount(Consumer)
+
+    expect(result.xxxl).toBe(true)
+    // `desktop` stays an alias of xxl, as upstream.
+    expect(result.desktop).toBe(true)
   })
 
   it('should detect xs screen', () => {
@@ -182,7 +202,7 @@ describe('useResponsive', () => {
     try {
       wrapper = mount(Consumer)
       expect(result).toEqual({
-        xs: false, sm: false, md: false, lg: false, xl: false, xxl: false,
+        xs: false, sm: false, md: false, lg: false, xl: false, xxl: false, xxxl: false,
         mobile: false, tablet: false, laptop: false, desktop: false,
       })
     } finally {

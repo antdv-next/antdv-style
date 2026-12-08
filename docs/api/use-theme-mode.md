@@ -49,7 +49,7 @@ const { appearance, isDarkMode, setThemeMode } = useThemeMode()
 
 ## 注意事项
 
-- 必须在 `<ThemeProvider>` 的后代组件中调用。若找不到 Provider，会抛出错误。
+- 不包裹 `<ThemeProvider>` 时返回静态的亮色状态：`themeMode` 与 `appearance` 为 `'light'`，`setAppearance` / `setThemeMode` 不生效。需要切换主题时请提供 ThemeProvider。
 - 所有返回的 ref 和 computed 值均为响应式。
 - 当 `themeMode` 为 `'auto'` 时，`appearance` 派生自 `browserPrefers`，后者通过 `matchMedia` 保持同步。
 - `setAppearance` 的非受控覆盖持续到下一次 `setThemeMode`。受控 `appearance` / `themeMode` 通过对应的 `appearanceChange` / `themeModeChange` 事件请求父级更新；父级不更新 prop 时，当前值保持不变。

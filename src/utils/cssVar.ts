@@ -1,3 +1,4 @@
+import { theme as antdTheme } from 'antdv-next'
 import { DEFAULT_CSS_VAR_PREFIX } from '../core/constants'
 
 export interface CSSVarOptions {
@@ -58,13 +59,42 @@ export function createCSSVarProxy(options?: CSSVarOptions): Record<string, strin
   const prefix = options?.prefix ?? DEFAULT_CSS_VAR_PREFIX
   const needFallback = prefix !== DEFAULT_CSS_VAR_PREFIX
 
+  const resolve = (prop: string | symbol): string | undefined => {
+    // Symbols, Vue's internal `__v_*` probes and Object.prototype members are not tokens.
+    if (typeof prop !== 'string' || prop.startsWith('__v_') || prop in Object.prototype) {
+      return undefined
+    }
+    const kebab = toKebabCase(prop)
+    if (needFallback) {
+      return `var(--${prefix}-${kebab}, var(--${DEFAULT_CSS_VAR_PREFIX}-${kebab}))`
+    }
+    return `var(--${prefix}-${kebab})`
+  }
+
   return new Proxy({} as Record<string, string>, {
-    get(_target, prop: string) {
-      const kebab = toKebabCase(prop)
-      if (needFallback) {
-        return `var(--${prefix}-${kebab}, var(--${DEFAULT_CSS_VAR_PREFIX}-${kebab}))`
-      }
-      return `var(--${prefix}-${kebab})`
+    // Fall through to the plain object for `toString`, `valueOf` and friends.
+    get: (target, prop, receiver) => resolve(prop) ?? Reflect.get(target, prop, receiver),
+    has: (target, prop) => resolve(prop) !== undefined || Reflect.has(target, prop),
+    // Enumerate like upstream's `generateCSSVarMap`: one camelCase key per antd token.
+    ownKeys: () => getTokenKeys(),
+    getOwnPropertyDescriptor(_target, prop) {
+      if (typeof prop !== 'string' || !getTokenKeys().includes(prop)) return undefined
+      return { value: resolve(prop), enumerable: true, configurable: true, writable: false }
     },
   })
+}
+
+let tokenKeys: string[] | undefined
+
+/** antd token names, read lazily so importing this module never touches antdv-next state. */
+function getTokenKeys(): string[] {
+  if (!tokenKeys) {
+    // Optional call: test doubles of antdv-next may not implement getDesignToken.
+    const getDesignToken = antdTheme.getDesignToken as (() => object) | undefined
+    tokenKeys = typeof getDesignToken === 'function'
+      // antd tokens also carry kebab-case aliases (`blue-1`) and private `_` fields.
+      ? Object.keys(getDesignToken()).filter(key => !key.includes('-') && !key.startsWith('_'))
+      : []
+  }
+  return tokenKeys
 }

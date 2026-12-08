@@ -25,6 +25,7 @@ interface ResponsiveState {
   lg: boolean      // min-width  (≥ 992px)
   xl: boolean      // min-width  (≥ 1200px)
   xxl: boolean     // min-width  (≥ 1600px)
+  xxxl: boolean    // min-width  (≥ 1920px)
 
   // Device aliases
   mobile: boolean   // same query as xs
@@ -34,7 +35,7 @@ interface ResponsiveState {
 }
 ```
 
-On a 1024 px wide screen: `xs=false`, `sm=true`, `md=true`, `lg=true`, `xl=false`, `xxl=false`.
+On a 1024 px wide screen: `xs=false`, `sm=true`, `md=true`, `lg=true`, `xl=false`, `xxl=false`, `xxxl=false`.
 
 ## Example
 

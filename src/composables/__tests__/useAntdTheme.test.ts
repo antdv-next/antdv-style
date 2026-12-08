@@ -35,13 +35,17 @@ describe('useAntdTheme', () => {
     expect((themeResult.value as any).token).toBeUndefined()
   })
 
-  it('should throw when used outside ThemeProvider', () => {
+  it('should fall back to the antdv-next theme outside ThemeProvider', () => {
+    let theme!: ComputedRef<AntdTheme>
     const Consumer = defineComponent({
       setup() {
-        useAntdTheme()
+        theme = useAntdTheme()
         return () => h('div')
       },
     })
-    expect(() => mount(Consumer)).toThrow('useAntdTheme() must be used within a <ThemeProvider>')
+    mount(Consumer)
+
+    expect(typeof theme.value.stylish.buttonDefaultHover).toBe('string')
+    expect(theme.value.cssVar.colorPrimary).toBe('var(--ant-color-primary)')
   })
 })

@@ -23,7 +23,7 @@ pnpm add antdv-style antdv-next
 
 ### Create Styles
 
-`ThemeProvider` must be an ancestor of the component that calls `useStyles()`. Install providers in the root and consume the theme in a child:
+`ThemeProvider` provides theme switching, custom tokens, and stylish presets. Install providers in the root and consume the theme in a child (without one, `useStyles()` falls back to the nearest antdv-next `ConfigProvider` or the default theme):
 
 ```vue
 <!-- App.vue -->

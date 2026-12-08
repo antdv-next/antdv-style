@@ -7,7 +7,7 @@ import { computed, inject, provide, ref, type Ref } from 'vue'
 interface ConfigContext {
   getPrefixCls?: (suffixCls?: string, customizePrefixCls?: string) => string
   iconPrefixCls?: string
-  theme?: { hashed?: boolean; cssVar?: { prefix?: string } }
+  theme?: { hashed?: boolean; cssVar?: { prefix?: string }; token?: Record<string, unknown> }
 }
 
 const ConfigConsumerKey = Symbol('MockConfigConsumer')
@@ -23,10 +23,12 @@ export function useConfig(): Ref<ConfigContext> {
 }
 
 export const theme = {
+  /** No algorithms here: the "derived" token is just the seed tokens of the config tree. */
   useToken() {
+    const config = useConfig()
     return {
       theme: ref({}),
-      token: ref<Record<string, unknown>>({}),
+      token: computed<Record<string, unknown>>(() => config.value.theme?.token ?? {}),
       hashId: ref(''),
     }
   },
@@ -51,6 +53,7 @@ export const ConfigProvider = {
         theme: {
           ...parent.value.theme,
           ...props.theme,
+          token: { ...parent.value.theme?.token, ...props.theme?.token },
           cssVar: {
             prefix,
             ...parent.value.theme?.cssVar,

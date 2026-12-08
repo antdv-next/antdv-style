@@ -43,13 +43,16 @@ describe('useAntdStylish', () => {
     expect((result.value as FullStylish & { card: string }).card).toBe('card-class')
   })
 
-  it('should throw when used outside ThemeProvider', () => {
+  it('should provide the antd stylish presets outside ThemeProvider', () => {
+    let stylish!: ComputedRef<FullStylish>
     const Consumer = defineComponent({
       setup() {
-        useAntdStylish()
+        stylish = useAntdStylish()
         return () => h('div')
       },
     })
-    expect(() => mount(Consumer)).toThrow('useAntdStylish() must be used within a <ThemeProvider>')
+    mount(Consumer)
+
+    expect(stylish.value.buttonDefaultHover).toMatch(/^acss-/)
   })
 })

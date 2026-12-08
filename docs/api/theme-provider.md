@@ -25,7 +25,7 @@ ThemeProvider 自身不渲染 DOM。原生文本不会仅因为主题上下文�
 | `themeMode` | `'light' \| 'dark' \| 'auto'` | `'light'` | 主题模式（受控） |
 | `defaultThemeMode` | `ThemeMode` | — | 默认主题模式（非受控） |
 | `appearance` | `Appearance` | — | 覆盖外观（受控） |
-| `defaultAppearance` | `Appearance` | — | 默认外观（非受控） |
+| `defaultAppearance` | `Appearance` | — | 首次渲染的外观（SSR 与首屏），见[外观的取值](#外观的取值) |
 | `theme` | `ThemeConfig \| (appearance) => ThemeConfig` | — | antd 主题覆盖 |
 | `customToken` | `object \| (params) => object` | — | 自定义 Token 扩展 |
 | `stylish` | `object \| (params) => object` | — | Stylish 预设 |
@@ -45,6 +45,18 @@ ThemeProvider 自身不渲染 DOM。原生文本不会仅因为主题上下文�
 | `themeModeChange` | `ThemeMode` | 主题模式变化时触发 |
 
 也可以通过 `onAppearanceChange` 与 `onThemeModeChange` props 使用同名回调。
+
+## 外观的取值
+
+`appearance`（受控）优先级最高；否则依次取 `setAppearance()` 的手动值、主题模式
+（`'auto'` 跟随系统偏好）。没有本地主题模式的嵌套 ThemeProvider 继承父级外观。
+
+`defaultAppearance` 只决定首次渲染，用于 SSR 与避免首屏闪烁：挂载后，只要自身或
+祖先 ThemeProvider 设置了主题模式，外观就由主题模式决定。主题模式变化、或 `'auto'`
+模式下系统偏好变化时，之前的 `setAppearance()` 手动值会被丢弃。
+
+`theme.token` 中的种子 Token 会经过当前算法派生，例如暗色模式下
+`colorPrimary: '#1677ff'` 得到的 `token.colorPrimary` 是 `#1668dc`。
 
 ## 嵌套
 

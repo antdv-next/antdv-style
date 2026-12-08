@@ -9,7 +9,7 @@ import {
 import { createContextKeys } from '../context/createKeys'
 import { createThemeProvider } from '../factories/createThemeProvider'
 import { makeCreateStyles } from '../factories/createStyles'
-import { makeCreateGlobalStyle } from '../factories/createGlobalStyle'
+import { makeCreateGlobalStyle, type CreateGlobalStyle } from '../factories/createGlobalStyle'
 import { makeCreateStylish } from '../factories/createStylish'
 import { makeCreateStaticStylesFactory } from '../factories/createStaticStyles'
 import { makeUseTheme } from '../composables/useTheme'
@@ -54,9 +54,7 @@ type InstanceCreateStyles<T extends object> = <P = void, R extends StyleFactoryI
   options?: CreateStylesOptions,
 ) => (propsOrGetter?: P | (() => P)) => CreateStylesReturn<StyleResult<R>, Theme<T>>
 
-type InstanceCreateGlobalStyle<T extends object> = (
-  factory: (utils: CreateStylesUtils<T>) => Record<string, unknown> | string | void,
-) => () => void
+type InstanceCreateGlobalStyle<T extends object> = CreateGlobalStyle<T>
 
 type InstanceCreateStylish<T extends object> = <P = void, R extends StyleFactoryInput = StyleInput>(
   factory: R | ((utils: CreateStylesUtils<T>, props: P) => R),
@@ -68,6 +66,13 @@ function createInstanceRuntime(emotion: EmotionInstance, options?: CreateInstanc
 
   const keys = createContextKeys()
   const cssVar = createCSSVarProxy({ prefix: effectiveCssVarPrefix })
+  // Used by every composable when no ThemeProvider is mounted above the caller.
+  const fallback = {
+    prefixCls: options?.prefixCls,
+    iconPrefixCls: options?.iconPrefixCls,
+    customToken: options?.customToken as Record<string, unknown> | undefined,
+    cssVar,
+  }
 
   const ThemeProvider = createThemeProvider(emotion, keys, {
     prefixCls: options?.prefixCls,
@@ -78,12 +83,12 @@ function createInstanceRuntime(emotion: EmotionInstance, options?: CreateInstanc
   const createStyles = makeCreateStyles(emotion, {
     hashPriority: options?.hashPriority,
     cssVar,
-  }, keys)
-  const createGlobalStyle = makeCreateGlobalStyle(emotion, keys, { cssVar })
+  }, keys, fallback)
+  const createGlobalStyle = makeCreateGlobalStyle(emotion, keys, { cssVar }, fallback)
   const createStylish = makeCreateStylish(emotion, keys, {
     cssVar,
     hashPriority: options?.hashPriority,
-  })
+  }, fallback)
   const staticStyles = makeCreateStaticStylesFactory(emotion, {
     cssVarPrefix: effectiveCssVarPrefix,
     prefix: effectiveCssVarPrefix,
@@ -93,11 +98,11 @@ function createInstanceRuntime(emotion: EmotionInstance, options?: CreateInstanc
   const StyleProvider = makeStyleProvider(keys, emotion)
 
   // Create per-instance composables
-  const useTheme = makeUseTheme(keys)
+  const useTheme = makeUseTheme(keys, emotion, fallback)
   const useThemeMode = makeUseThemeMode(keys)
-  const useAntdToken = makeUseAntdToken(keys)
-  const useAntdStylish = makeUseAntdStylish(keys)
-  const useAntdTheme = makeUseAntdTheme(keys)
+  const useAntdToken = makeUseAntdToken(keys, emotion, fallback)
+  const useAntdStylish = makeUseAntdStylish(keys, emotion, fallback)
+  const useAntdTheme = makeUseAntdTheme(keys, emotion, fallback)
 
   const { css, cx } = createCSS(emotion.cache, { hashPriority: options?.hashPriority })
   let disposed = false

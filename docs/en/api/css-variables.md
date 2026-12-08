@@ -11,6 +11,9 @@ cssVar.colorPrimary // var(--ant-color-primary)
 cssVar.screenXSMax  // var(--ant-screen-xs-max)
 ```
 
+The proxy is enumerable: `Object.keys(cssVar)` returns every antdv-next token name in
+camelCase (`colorPrimary`, `yellow1`, ...), and spreading or `in` checks work as well.
+
 The `cssVar` utility inside `createStyles` follows the current ThemeProvider's
 effective variable prefix. The top-level export and static styles do not read
 component context. Themes sharing a component prefix but using different variable

@@ -20,10 +20,21 @@ export default defineConfig({
         },
       },
       {
+        // Behaviour ported from upstream antd-style's tests, run against the real antdv-next.
+        test: {
+          name: 'upstream-parity',
+          globals: true,
+          environment: 'happy-dom',
+          include: ['tests/upstream/**/*.test.ts'],
+          server: { deps: { inline: [/antdv-next/, /@v-c\//, /dayjs/] } },
+        },
+      },
+      {
         test: {
           name: 'workspace',
           environment: 'node',
           include: ['tests/**/*.test.ts'],
+          exclude: ['tests/upstream/**'],
         },
       },
     ],

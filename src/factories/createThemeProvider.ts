@@ -40,6 +40,7 @@ import type {
   ThemeFunction,
   ThemeMode,
 } from '../types'
+import { createAntdStylish } from '../utils/antdStylish'
 import { createCSSVarProxy } from '../utils/cssVar'
 
 export interface StaticInstance {
@@ -180,6 +181,8 @@ export function createThemeProvider(
       const internalAppearance = ref<Appearance | undefined>(
         props.defaultAppearance,
       )
+      // True until something other than `defaultAppearance` decides the appearance.
+      let appearanceIsInitial = props.defaultAppearance !== undefined
       const effectiveThemeMode = computed<ThemeMode>(() => (
         props.themeMode
         ?? internalThemeMode.value
@@ -198,11 +201,22 @@ export function createThemeProvider(
       let mediaHandler: ((event: MediaQueryListEvent) => void) | null = null
 
       onMounted(() => {
+        // As upstream: `defaultAppearance` only covers SSR and the first client render (no
+        // FOUC); once mounted, the theme mode (own or inherited) decides the appearance.
+        // With no theme mode anywhere it stays, rather than flipping to an implicit 'light'.
+        if (appearanceIsInitial && (hasLocalThemeMode.value || parentModeCtx)) {
+          appearanceIsInitial = false
+          internalAppearance.value = undefined
+        }
         if (!canMatchMedia) return
         mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
         browserPrefers.value = mediaQuery.matches ? 'dark' : 'light'
         mediaHandler = (event) => {
           browserPrefers.value = event.matches ? 'dark' : 'light'
+          // In auto mode a system change wins over an earlier manual setAppearance().
+          if (hasLocalThemeMode.value && effectiveThemeMode.value === 'auto') {
+            internalAppearance.value = undefined
+          }
         }
         mediaQuery.addEventListener('change', mediaHandler)
       })
@@ -226,6 +240,7 @@ export function createThemeProvider(
           pendingAppearance = appearance
           if (appearance !== computedAppearance.value) emit('appearanceChange', appearance)
         } else {
+          appearanceIsInitial = false
           internalAppearance.value = appearance
         }
       }
@@ -254,6 +269,8 @@ export function createThemeProvider(
         if (value === pendingThemeMode) {
           internalAppearance.value = undefined
         } else if (value !== previous) {
+          // A new mode on this provider re-derives the appearance, dropping manual overrides.
+          if (hasLocalThemeMode.value) internalAppearance.value = undefined
           emit('themeModeChange', value)
         }
         pendingThemeMode = undefined
@@ -299,10 +316,9 @@ export function createThemeProvider(
         setup(_, { slots: contentSlots }) {
           const effectiveConfig = useAntdvConfig()
           const tokenResult = antdTheme.useToken()
-          const antdToken = computed<AntdToken>(() => ({
-            ...tokenResult.token.value,
-            ...resolvedAntdvTheme.value.token,
-          }))
+          // The token as antdv-next derived it. Seed tokens from `theme.token` already went
+          // through the algorithms, so they must not be laid over the result again.
+          const antdToken = computed<AntdToken>(() => tokenResult.token.value as AntdToken)
           const cssVar = computed(() => {
             const config = effectiveConfig.value.theme?.cssVar
             return createCSSVarProxy({
@@ -340,21 +356,9 @@ export function createThemeProvider(
             return { ...inheritedCustomToken.value, ...current }
           })
 
-          const antdStylish = computed<AntdStylish>(() => ({
-            buttonDefaultHover: emotion.css({
-              backgroundColor: antdToken.value.colorBgContainer,
-              border: `1px solid ${antdToken.value.colorBorder}`,
-              cursor: 'pointer',
-              ':hover': {
-                color: antdToken.value.colorPrimaryHover,
-                borderColor: antdToken.value.colorPrimaryHover,
-              },
-              ':active': {
-                color: antdToken.value.colorPrimaryActive,
-                borderColor: antdToken.value.colorPrimaryActive,
-              },
-            }),
-          }))
+          const antdStylish = computed<AntdStylish>(() => (
+            createAntdStylish(emotion.css.bind(emotion), antdToken.value)
+          ))
 
           const resolvedStylish = computed<FullStylish>(() => {
             const stylishFactory = props.customStylish

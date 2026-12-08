@@ -33,13 +33,16 @@ describe('useAntdToken', () => {
     expect((tokenResult.value as any).myCustomColor).toBeUndefined()
   })
 
-  it('should throw when used outside ThemeProvider', () => {
+  it('should fall back to the antdv-next token outside ThemeProvider', () => {
+    let token!: ComputedRef<AntdToken>
     const Consumer = defineComponent({
       setup() {
-        useAntdToken()
+        token = useAntdToken()
         return () => h('div')
       },
     })
-    expect(() => mount(Consumer)).toThrow('useAntdToken() must be used within a <ThemeProvider>')
+    mount(Consumer)
+
+    expect(token.value).toEqual({})
   })
 })

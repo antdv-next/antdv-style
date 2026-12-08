@@ -46,6 +46,6 @@ const theme = useTheme()
 
 ## 注意事项
 
-- 必须在 `<ThemeProvider>` 的后代组件中调用。若找不到 Provider，会抛出错误。
+- 可以不包裹 `<ThemeProvider>` 使用：此时主题取自最近的 antdv-next `ConfigProvider`（没有则为默认主题），`appearance` 固定为 `'light'`，自定义 Token 只包含 `createInstance` 的默认值。
 - 返回的 `ComputedRef` 是响应式的 — 在 `computed` 或 `watchEffect` 中读取 `theme.value` 会追踪依赖。
 - 在 `<template>` 中 ref 会自动解包：直接使用 `theme.colorPrimary` 即可。
