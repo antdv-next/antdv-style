@@ -32,7 +32,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "pnpm run build",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "bump": "bumpp --commit \"chore(release): @antdv-next/less2cssinjs %s\" --push --tag \"@antdv-next/less2cssinjs@%s\""
   },
   "dependencies": {
     "@chenshuai2144/less2cssinjs": "1.0.7",

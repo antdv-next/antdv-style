@@ -28,7 +28,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "pnpm run build",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "bump": "bumpp --commit \"chore(release): vite-plugin-antdv-style %s\" --push --tag \"vite-plugin-antdv-style@%s\""
   },
   "dependencies": {
     "babel-plugin-antd-style": "1.0.4",
