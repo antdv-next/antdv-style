@@ -68,9 +68,9 @@ describe('createStyles', () => {
       expect(cssOf(styleManager, generated)).toContain('&.cp-btn{background:lightsteelblue;}')
     })
 
-    // antdv-next's ConfigProvider does not write `iconPrefixCls` into its config context
-    // (antd does), so consumers always read the default. Flip this once that is fixed.
-    it.fails('exposes iconPrefixCls from the surrounding ConfigProvider', () => {
+    // Needs antdv-next >= 1.8.5: older versions did not write `iconPrefixCls` into the
+    // config context, so consumers always read the default.
+    it('exposes iconPrefixCls from the surrounding ConfigProvider', () => {
       const useStyles = createStyles(({ iconPrefixCls }) => ({ marker: iconPrefixCls }))
       const { result } = renderComposable(useStyles, children => h(
         ConfigProvider,

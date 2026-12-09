@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.1.1
+
+- `@antdv-next/cssinjs` 依赖升级到 `^1.2.1`，与 antdv-next 1.8.5 使用的版本一致；
+- 搭配 antdv-next 1.8.5 及以上版本时，`createStyles` 等拿到的 `iconPrefixCls` 会跟随外层
+  `ConfigProvider` 的设置（更早的 antdv-next 没有把它写入配置上下文，始终是默认值）。
+
 ## 1.1.0
 
 与上游 antd-style 的行为对齐：

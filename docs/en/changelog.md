@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Bump the `@antdv-next/cssinjs` dependency to `^1.2.1`, the version antdv-next 1.8.5 uses;
+- With antdv-next 1.8.5 or later, the `iconPrefixCls` passed to `createStyles` and friends follows
+  the surrounding `ConfigProvider` (earlier antdv-next versions did not write it into the config
+  context, so it was always the default).
+
 ## 1.1.0
 
 Behaviour alignment with upstream antd-style:
